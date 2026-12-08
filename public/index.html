@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro seguro | CAPTCHA</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; font-family: Arial, sans-serif; background: #f3f6fb; color: #1f2937; }
+    main { max-width: 520px; margin: auto; padding: 28px; background: white; border-radius: 14px; box-shadow: 0 8px 28px #00000012; }
+    h1 { margin-top: 0; text-align: center; }
+    .intro { color: #5b6472; text-align: center; line-height: 1.5; }
+    label { display: block; margin: 18px 0 7px; font-weight: 600; }
+    input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 16px; }
+    .captcha { margin-top: 20px; }
+    button { margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 7px; background: #1d4ed8; color: white; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #mensaje { min-height: 24px; margin-top: 16px; font-weight: 600; }
+    .nota { margin-top: 18px; font-size: 13px; color: #64748b; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Registro de usuario</h1>
+  <p class="intro">Completa los datos y verifica el CAPTCHA para enviar el formulario de manera segura.</p>
+
+  <form id="formulario">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" name="nombre" type="text" minlength="2" maxlength="100" autocomplete="name" required>
+
+    <label for="correo">Correo electrónico</label>
+    <input id="correo" name="correo" type="email" maxlength="150" autocomplete="email" required>
+
+    <!-- Punto 6: campo CAPTCHA. Reemplaza la clave pública por tu Site Key. -->
+    <div class="captcha">
+      <div class="cf-turnstile" data-sitekey=""></div>
+    </div>
+
+    <button id="btnEnviar" type="submit">Enviar registro</button>
+    <p id="mensaje" role="status" aria-live="polite"></p>
+  </form>
+
+  <p class="nota">Demostración académica: el registro se confirma en pantalla; no guarda información en una base de datos.</p>
+</main>
+
+<script>
+  const formulario = document.getElementById("formulario");
+  const mensaje = document.getElementById("mensaje");
+  const boton = document.getElementById("btnEnviar");
+
+  formulario.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    mensaje.textContent = "";
+    boton.disabled = true;
+
+    // Turnstile crea cf-turnstile-response después de completar el widget.
+    const datos = new FormData(formulario);
+    const token = datos.get("cf-turnstile-response");
+
+    if (!token) {
+      mensaje.textContent = "Error: completa la verificación CAPTCHA.";
+      boton.disabled = false;
+      return;
+    }
+
+    mensaje.textContent = "Enviando datos y verificando CAPTCHA...";
+
+    try {
+      // Puntos 8 y 9: envío de los datos al backend y endpoint API.
+      const respuesta = await fetch("/api/registro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: datos.get("nombre"),
+          correo: datos.get("correo"),
+          token: token
+        })
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok || !resultado.success) {
+        mensaje.textContent = resultado.message || "No se pudo validar el CAPTCHA.";
+        return;
+      }
+
+      // Puntos 12 y 13: mensaje de éxito visible en el frontend.
+      mensaje.textContent = "¡Registro realizado con éxito!";
+      formulario.reset();
+    } catch (error) {
+      mensaje.textContent = "No se pudo conectar con el servidor. Intenta de nuevo.";
+    } finally {
+      // Los tokens son de un solo uso; reiniciar el widget permite obtener otro.
+      if (window.turnstile) window.turnstile.reset();
+      boton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

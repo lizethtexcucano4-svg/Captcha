@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Registro seguro | CAPTCHA</title>
+  <title>FORMULKARIO</title>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     * { box-sizing: border-box; }
@@ -23,7 +23,7 @@
 <body>
 <main>
   <h1>Registro de usuario</h1>
-  <p class="intro">Completa los datos y verifica el CAPTCHA para enviar el formulario de manera segura.</p>
+  <p class="intro">Completa los datos</p>
 
   <form id="formulario">
     <label for="nombre">Nombre completo</label>
@@ -32,7 +32,7 @@
     <label for="correo">Correo electrónico</label>
     <input id="correo" name="correo" type="email" maxlength="150" autocomplete="email" required>
 
-    <!-- Punto 6: campo CAPTCHA. Reemplaza la clave pública por tu Site Key. -->
+ 
     <div class="captcha">
       <div class="cf-turnstile" data-sitekey=""></div>
     </div>
@@ -41,7 +41,7 @@
     <p id="mensaje" role="status" aria-live="polite"></p>
   </form>
 
-  <p class="nota">Demostración académica: el registro se confirma en pantalla; no guarda información en una base de datos.</p>
+  <p class="nota">FORMULARIO</p>
 </main>
 
 <script>
@@ -54,7 +54,6 @@
     mensaje.textContent = "";
     boton.disabled = true;
 
-    // Turnstile crea cf-turnstile-response después de completar el widget.
     const datos = new FormData(formulario);
     const token = datos.get("cf-turnstile-response");
 
@@ -67,7 +66,7 @@
     mensaje.textContent = "Enviando datos y verificando CAPTCHA...";
 
     try {
-      // Puntos 8 y 9: envío de los datos al backend y endpoint API.
+      
       const respuesta = await fetch("/api/registro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -85,7 +84,7 @@
         return;
       }
 
-      // Puntos 12 y 13: mensaje de éxito visible en el frontend.
+     
       mensaje.textContent = "¡Registro realizado con éxito!";
       formulario.reset();
     } catch (error) {
